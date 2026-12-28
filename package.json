@@ -43,6 +43,24 @@
     "DEVELOPMENT.md",
     "CONTRIBUTING.md"
   ],
+  "skills": [
+    {
+      "source": "GoogleChrome/modern-web-guidance",
+      "skills": ["modern-web-guidance"]
+    },
+    {
+      "source": "vuejs-ai/skills",
+      "skills": ["vue-best-practices", "vue-debug-guides"]
+    },
+    {
+      "source": "antfu/skills",
+      "skills": ["nuxt", "pinia"]
+    },
+    {
+      "source": "vueuse/skills",
+      "skills": ["vueuse-functions"]
+    }
+  ],
   "dependencies": {
     "@clack/prompts": "^1.8.1",
     "skills": "^1.7.0"

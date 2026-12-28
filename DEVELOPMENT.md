@@ -4,7 +4,7 @@ Install skills from a local checkout to try changes before publishing to npm.
 
 ## Installer development
 
-Install dependencies and list the bundled skills:
+Install dependencies and list the catalog with update status:
 
 ```bash
 pnpm install
@@ -17,7 +17,9 @@ From a target project, run the checkout's installer to test interactive selectio
 node /path/to/agent-skills/bin/cli.mjs
 ```
 
-The installer resolves skills relative to its own package. It defaults to global Codex installation, preselecting installed skills. Use `--project` from the target project for project-local installation. The optional `find-skills` skill is not installed.
+The installer resolves skills relative to its own package. It defaults to global Codex installation, preselecting installed bundled skills. Use `--project` from the target project for project-local installation. The optional `find-skills` skill is not installed.
+
+Add optional GitHub skills to the `skills` array in `package.json`. Use one object per repository with a `source` of `owner/repo` and a `skills` array of unique names. Each skill must live at `skills/<name>/SKILL.md` on the default branch. Update the README table and catalog test alongside the manifest. The installer compares installed files with the GitHub tree once per installed source per menu run. Use `--list --json` to inspect status without installing.
 
 Use `node /path/to/agent-skills/bin/cli.mjs --upgrade` to refresh only already installed bundled skills without prompts. Add `--project` to target the current project. This uses the checkout's skill files; the cron examples in [README.md](README.md#automatic-upgrades-with-cron) use the latest published npm release instead.
 

@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { catalog } from '../bin/catalog.mjs';
 
 const cli = fileURLToPath(new URL('../bin/cli.mjs', import.meta.url));
 
@@ -21,6 +22,7 @@ function withIsolatedHome(run) {
   const env = {
     ...process.env,
     HOME: join(root, 'home'),
+    USERPROFILE: join(root, 'home'),
     CODEX_HOME: join(root, 'codex'),
     XDG_STATE_HOME: join(root, 'state'),
     DISABLE_TELEMETRY: '1',
@@ -203,4 +205,66 @@ test('--upgrade rejects options that change its selection before installing', ()
       assert.equal(existsSync(join(root, '.agents/skills')), false);
     }
   });
+});
+
+test('catalog lists optional GitHub skills and detects changed bundled files', () => {
+  withIsolatedHome((root, env) => {
+    installSkills(root, env, ['--project', '--skill', 'scss-bem', '--copy']);
+    const list = () => {
+      const result = invokeInstaller(root, env, ['--project', '--list', '--json']);
+      assert.equal(result.status, 0, result.stderr);
+      return JSON.parse(result.stdout);
+    };
+    const items = list();
+    assert.deepEqual(items.filter((item) => item.source !== 'bundled').map((item) => item.name), [
+      'modern-web-guidance', 'vue-best-practices', 'vue-debug-guides', 'nuxt', 'pinia', 'vueuse-functions',
+    ]);
+    assert.equal(items.find((item) => item.name === 'scss-bem').status, 'installed');
+    writeFileSync(join(root, '.agents/skills/scss-bem/README.md'), 'Old documentation');
+    assert.equal(list().find((item) => item.name === 'scss-bem').status, 'update available');
+    assert.equal(existsSync(join(root, '.agents/skills/nuxt')), false);
+  });
+});
+
+test('removal requires explicit selection and stays in the requested scope', () => {
+  withIsolatedHome((root, env) => {
+    installSkills(root, env, ['--skill', 'scss-bem']);
+    installSkills(root, env, ['--project', '--skill', 'scss-bem', 'worksession', '--copy']);
+    const remove = ['--project', '--remove', '--agent', '*'];
+    for (const args of [['--yes'], ['--skill', 'scss-bem'], ['--skill', '*', '--yes']]) {
+      assert.equal(invokeInstaller(root, env, [...remove, ...args]).status, 1);
+      assert.equal(existsSync(join(root, '.agents/skills/scss-bem')), true);
+    }
+    installSkills(root, env, [...remove, '--skill', 'scss-bem', '--yes']);
+    assert.equal(existsSync(join(root, '.agents/skills/scss-bem')), false);
+    assert.equal(existsSync(join(root, '.agents/skills/worksession')), true);
+    assert.equal(existsSync(join(env.HOME, '.agents/skills/scss-bem')), true);
+  });
+});
+
+test('GitHub checks share one request per source and handle unavailable sources', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'agent-skills-catalog-'));
+  try {
+    writeFileSync(join(root, 'SKILL.md'), 'hello\r\n');
+    const installed = new Map(['nuxt', 'pinia', 'modern-web-guidance'].map((name) =>
+      [name, { path: root }],
+    ));
+    const calls = [];
+    const items = await catalog([], installed, root, async (source) => {
+      calls.push(source);
+      if (source !== 'antfu/skills') throw new Error('offline');
+      return ['nuxt', 'pinia'].map((name) => ({
+        type: 'blob',
+        path: `skills/${name}/SKILL.md`,
+        sha: name === 'nuxt' ? 'ce013625030ba8dba906f756967f9e9ca394464a' : 'different',
+      }));
+    });
+    const statuses = Object.fromEntries(items.map(({ name, status }) => [name, status]));
+    assert.deepEqual(calls.sort(), ['GoogleChrome/modern-web-guidance', 'antfu/skills']);
+    assert.equal(statuses.nuxt, 'installed');
+    assert.equal(statuses.pinia, 'update available');
+    assert.equal(statuses['modern-web-guidance'], 'installed, update check unavailable');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
