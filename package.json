@@ -59,6 +59,18 @@
     {
       "source": "vueuse/skills",
       "skills": ["vueuse-functions"]
+    },
+    {
+      "source": "DietrichGebert/ponytail",
+      "skills": [
+        "ponytail",
+        "ponytail-audit",
+        "ponytail-debt",
+        "ponytail-gain",
+        "ponytail-help",
+        "ponytail-review",
+        "ponytail-task-to-pr"
+      ]
     }
   ],
   "dependencies": {

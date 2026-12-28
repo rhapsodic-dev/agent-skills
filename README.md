@@ -83,7 +83,7 @@ Use `--agent <name>` to target another agent and `--global` to make the default 
 
 [`skills-npm`](https://npmx.dev/package/skills-npm) discovers skills shipped inside npm dependencies and links them into the consuming project. It is project-scoped and does not install skills globally.
 
-The package also declares a remote skill pack in the `skills` field. Clients that honor remote packs can fetch all six GitHub skills. Use the installer above to choose individual skills.
+The package also declares a remote skill pack in the `skills` field. Clients that honor remote packs can fetch all listed GitHub skills. Use the installer above to choose individual skills.
 
 ```bash
 npm install --save-dev @rhapsodic/agent-skills skills-npm
@@ -206,6 +206,7 @@ Removal leaves the runner, logs, and lock files in place.
 | [Vue.js AI](https://github.com/vuejs-ai/skills) | `vue-best-practices`, `vue-debug-guides` |
 | [Anthony Fu](https://github.com/antfu/skills) | `nuxt`, `pinia` |
 | [VueUse](https://github.com/vueuse/skills) | `vueuse-functions` |
+| [Ponytail](https://github.com/DietrichGebert/ponytail) | `ponytail`, `ponytail-audit`, `ponytail-debt`, `ponytail-gain`, `ponytail-help`, `ponytail-review`, `ponytail-task-to-pr` |
 
 The installer fetches these only on selection. Bare `--yes`, `--upgrade`, cron and direct installation from this GitHub repository cover bundled skills only.
 

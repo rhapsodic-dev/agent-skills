@@ -218,6 +218,8 @@ test('catalog lists optional GitHub skills and detects changed bundled files', (
     const items = list();
     assert.deepEqual(items.filter((item) => item.source !== 'bundled').map((item) => item.name), [
       'modern-web-guidance', 'vue-best-practices', 'vue-debug-guides', 'nuxt', 'pinia', 'vueuse-functions',
+      'ponytail', 'ponytail-audit', 'ponytail-debt', 'ponytail-gain', 'ponytail-help',
+      'ponytail-review', 'ponytail-task-to-pr',
     ]);
     assert.equal(items.find((item) => item.name === 'scss-bem').status, 'installed');
     writeFileSync(join(root, '.agents/skills/scss-bem/README.md'), 'Old documentation');
